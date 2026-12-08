@@ -298,27 +298,42 @@
     <!-- http://127.0.0.1:3000/sercificaties/10000 -->
 
     <main>
-      <section class="hero" aria-labelledby="home-main-title">
-        <span></span>
-
-        <h1 id="home-main-title">
-          «Премиальный цвет и уход за волосами — персонально для вас»
-          <br />
-          <em class="hero__signature">Надежда Шумилова</em>
-        </h1>
+      <div class="home-first-screen">
+        <section class="hero" aria-labelledby="home-main-title">
+          <h1 id="home-main-title">
+            «Премиальный цвет и уход за волосами — персонально для вас»
+            <br />
+            <em class="hero__signature">Надежда Шумилова</em>
+          </h1>
+        </section>
         <aside class="hero-offer" data-hero-offer hidden aria-label="Специальное предложение">
-          <p class="hero-offer__label" data-offer-label></p>
-          <h2 data-offer-title></h2>
-          <p class="hero-offer__count-label" data-offer-count-label></p>
-          <div class="hero-offer__timer" role="timer" aria-live="off">
-            <div><strong data-count="days">00</strong><small>дн.</small></div>
-            <div><strong data-count="hours">00</strong><small>ч.</small></div>
-            <div><strong data-count="minutes">00</strong><small>мин.</small></div>
-            <div><strong data-count="seconds">00</strong><small>сек.</small></div>
-          </div>
-          <a data-offer-link href="/news">Подробнее об акции</a>
+          <a class="hero-offer__viewport" data-offer-link href="/news">
+            <div class="hero-offer__track" data-offer-track>
+              <div class="hero-offer__group" data-offer-group>
+                <div class="hero-offer__item" data-offer-item>
+                  <span class="hero-offer__label" data-offer-label></span>
+                  <span class="hero-offer__separator" aria-hidden="true"></span>
+                  <strong class="hero-offer__title" data-offer-title></strong>
+                  <span class="hero-offer__separator" aria-hidden="true"></span>
+                  <span class="hero-offer__countdown">
+                    <span class="hero-offer__count-label" data-offer-count-label></span>
+                    <span class="hero-offer__timer" role="timer" aria-live="off">
+                      <span><strong data-count="days">00</strong> дн.</span>
+                      <span><strong data-count="hours">00</strong> ч.</span>
+                      <span><strong data-count="minutes">00</strong> мин.</span>
+                      <span><strong data-count="seconds">00</strong> сек.</span>
+                    </span>
+                  </span>
+                  <span class="hero-offer__details">Подробнее об акции</span>
+                </div>
+              </div>
+            </div>
+          </a>
+          <button type="button" class="hero-offer__pause" data-offer-pause aria-label="Приостановить бегущую строку" aria-pressed="false">
+            <span aria-hidden="true" class="hero-offer__pause-icon"></span>
+          </button>
         </aside>
-      </section>
+      </div>
 
       <!-- section two -->
 
@@ -667,8 +682,6 @@
       </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="/site/script/main.js"></script>
     <script defer src="/site/script/studio-news.js"></script>
     <script src="/site/script/public-contact-actions.js" defer></script>

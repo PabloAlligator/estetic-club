@@ -106,15 +106,69 @@
     else window.addEventListener('resize',rebuildNavigation);
   }
   let offer=null, serverAt=0, measuredAt=0, loading=false, refreshed=false, lastNews="", lastWorks="";
+  const offerViewport=hero?.querySelector('[data-offer-link]');
+  const offerTrack=hero?.querySelector('[data-offer-track]');
+  const offerGroup=hero?.querySelector('[data-offer-group]');
+  const offerItem=hero?.querySelector('[data-offer-item]');
+  const offerPause=hero?.querySelector('[data-offer-pause]');
+  let offerLayoutWidth=0, offerInView=false;
+  function updateOfferClearance(){
+    const visible=Boolean(offer && offerInView && !hero.hidden);
+    document.body.classList.toggle('has-visible-hero-offer',visible);
+    if(visible)document.body.style.setProperty('--hero-offer-clearance',`${hero.offsetHeight}px`);
+    else document.body.style.removeProperty('--hero-offer-clearance');
+  }
+  if(hero && 'IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{offerInView=entry.isIntersecting;updateOfferClearance();}).observe(hero);
+  }
+  if(hero && 'ResizeObserver' in window)new ResizeObserver(updateOfferClearance).observe(hero);
+  function cloneOffer(node) {
+    const clone=node.cloneNode(true);
+    clone.setAttribute('aria-hidden','true');
+    clone.setAttribute('data-offer-clone','');
+    return clone;
+  }
+  function layoutOffer(force=false) {
+    if(!offer || !offerViewport || !offerTrack || !offerGroup || !offerItem)return;
+    const width=offerViewport.clientWidth;
+    if(!force && width===offerLayoutWidth)return;
+    offerLayoutWidth=width;
+    offerTrack.classList.remove('is-moving');
+    offerTrack.querySelectorAll('[data-offer-clone]').forEach(node=>node.remove());
+    offerTrack.style.setProperty('--offer-viewport',`${width}px`);
+    if(reducedMotion.matches || width<=0)return;
+    const itemWidth=offerItem.getBoundingClientRect().width;
+    if(!itemWidth)return;
+    const copies=Math.max(1,Math.min(8,Math.ceil(width/itemWidth)));
+    for(let i=1;i<copies;i++)offerGroup.append(cloneOffer(offerItem));
+    const groupWidth=offerGroup.getBoundingClientRect().width;
+    offerTrack.append(cloneOffer(offerGroup));
+    offerTrack.style.setProperty('--offer-duration',`${groupWidth/48}s`);
+    offerTrack.classList.add('is-moving');
+  }
+  if(offerPause)offerPause.addEventListener('click',()=>{
+    const paused=hero.classList.toggle('is-paused');
+    offerPause.setAttribute('aria-pressed',String(paused));
+    offerPause.setAttribute('aria-label',paused?'Продолжить бегущую строку':'Приостановить бегущую строку');
+  });
+  if(offerViewport){
+    if('ResizeObserver' in window)new ResizeObserver(()=>layoutOffer()).observe(offerViewport);
+    else window.addEventListener('resize',()=>layoutOffer());
+    reducedMotion.addEventListener('change',()=>layoutOffer(true));
+    document.fonts?.ready.then(()=>layoutOffer(true));
+  }
   function displayOffer(item) {
+    const changed=!offer || !item || offer.id!==item.id || offer.title!==item.title || offer.status!==item.status;
     offer=item;
     if (!hero) return;
     hero.hidden=!item;
-    if(!item) return;
-    hero.querySelector('[data-offer-label]').textContent=item.status==='UPCOMING'?'Скоро · специальное предложение':'Акция действует';
-    hero.querySelector('[data-offer-title]').textContent=item.title;
-    hero.querySelector('[data-offer-count-label]').textContent=item.status==='UPCOMING'?'До начала акции':'До окончания акции';
-    hero.querySelector('[data-offer-link]').href=href(item);
+    if(!item){offerLayoutWidth=0;updateOfferClearance();return;}
+    if(!changed)return;
+    offerItem.querySelector('[data-offer-label]').textContent=item.status==='UPCOMING'?'Скоро · специальное предложение':'Акция действует';
+    offerItem.querySelector('[data-offer-title]').textContent=item.title;
+    offerItem.querySelector('[data-offer-count-label]').textContent=item.status==='UPCOMING'?'До начала акции':'До окончания акции';
+    offerViewport.href=href(item);
+    layoutOffer(true);
   }
   function tick() {
     if (!offer || !hero) return;
@@ -122,7 +176,7 @@
     const boundary=new Date(offer.status==='UPCOMING'?offer.startsAt:offer.endsAt).getTime();
     const total=Math.max(0,Math.ceil((boundary-now)/1000));
     const parts={days:Math.floor(total/86400),hours:Math.floor(total/3600)%24,minutes:Math.floor(total/60)%60,seconds:total%60};
-    for(const [key,value] of Object.entries(parts)) hero.querySelector(`[data-count="${key}"]`).textContent=String(value).padStart(2,'0');
+    for(const [key,value] of Object.entries(parts))hero.querySelectorAll(`[data-count="${key}"]`).forEach(node=>{node.textContent=String(value).padStart(2,'0');});
     if(total===0){
       if(offer.status==='UPCOMING' && new Date(offer.endsAt).getTime()>now){ displayOffer({...offer,status:'ACTIVE'}); tick(); }
       else displayOffer(null);
