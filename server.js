@@ -21,6 +21,7 @@ const adminRoutes = require('./routes/admin.routes');
 const uploadRoutes = require('./routes/upload.routes');
 const blogRoutes = require('./routes/blog.routes');
 const publicRoutes = require('./routes/public.routes');
+const newsRoutes = require('./routes/news.routes');
 const catalogRoutes = require('./routes/catalog.routes');
 const ordersRoutes = require('./routes/orders.routes');
 const pushRoutes = require('./routes/push.routes');
@@ -818,6 +819,7 @@ async function getSitemapEntries(siteOrigin) {
     '/services',
     '/works',
     '/blog',
+    '/news',
     '/catalog',
     '/contacts',
     '/privacy-policy',
@@ -1668,6 +1670,7 @@ function shouldRemoveTrailingSlash(pathname) {
     '/services/',
     '/works/',
     '/blog/',
+    '/news/',
     '/contacts/',
     '/catalog/',
     '/cart/',
@@ -1759,6 +1762,7 @@ app.use('/admin/api/uploads', uploadRoutes);
 
 app.use('/admin', adminCatalogRoutes);
 
+app.use('/admin', newsRoutes.admin);
 app.use('/admin', adminRoutes);
 
 // seo
@@ -1816,6 +1820,8 @@ app.get('/sitemap.xml', async (req, res, next) => {
 app.get('/', (req, res, next) => {
   return sendSeoPage(req, res, next, 'index.html', '/');
 });
+
+app.get('/news', (req, res, next) => sendSeoPage(req, res, next, 'news.html', '/news'));
 
 app.get('/services', (req, res, next) => {
   return sendSeoPage(
@@ -2326,6 +2332,7 @@ app.post('/api/leads', leadLimiter, validateOrigin, async (req, res, next) => {
 app.use('/api/catalog', catalogRoutes);
 app.use('/api/orders', ordersRoutes);
 app.use('/api', blogRoutes);
+app.use('/api', newsRoutes.publicRouter);
 app.use('/api', publicRoutes);
 
 // 404

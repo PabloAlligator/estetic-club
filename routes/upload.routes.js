@@ -17,6 +17,8 @@ const validateOrigin = require('../middleware/validate-origin');
 const router = express.Router();
 
 const ROOT_DIR = path.join(__dirname, '..');
+const NEWS_UPLOADS_DIR = path.join(ROOT_DIR, 'site', 'uploads', 'news');
+const NEWS_UPLOADS_URL = '/site/uploads/news';
 
 const WORK_UPLOADS_DIR = path.join(ROOT_DIR, 'site', 'uploads', 'works');
 
@@ -172,6 +174,104 @@ async function isWorkImageReferenced(imagePath) {
 }
 
 // загрузка фотографии работы
+
+router.post(
+  '/news-image',
+  validateOrigin,
+  requireAuth,
+  requireRole('OWNER'),
+  requireCsrf,
+  upload.single('image'),
+  async (req, res, next) => {
+    let temporaryPath = '';
+
+    try {
+      if (!req.file?.buffer) {
+        return res.status(400).json({
+          message: 'Выберите изображение для загрузки',
+        });
+      }
+
+      const sharpOptions = {
+        failOn: 'error',
+        limitInputPixels: 40_000_000,
+      };
+
+      const metadata = await sharp(req.file.buffer, sharpOptions).metadata();
+
+      if (
+        !metadata.width ||
+        !metadata.height ||
+        !metadata.format ||
+        !ALLOWED_IMAGE_FORMATS.has(metadata.format)
+      ) {
+        return res.status(415).json({
+          message: 'Файл не является поддерживаемым изображением',
+        });
+      }
+
+      await fs.mkdir(NEWS_UPLOADS_DIR, {
+        recursive: true,
+      });
+
+      const fileName = createBlogImageName();
+
+      const finalPath = path.join(NEWS_UPLOADS_DIR, fileName);
+
+      temporaryPath = `${finalPath}.tmp`;
+
+      const result = await sharp(req.file.buffer, sharpOptions)
+        .rotate()
+        .resize({
+          width: 2400,
+          height: 2400,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .webp({
+          quality: 86,
+          effort: 4,
+        })
+        .toFile(temporaryPath);
+
+      await fs.rename(temporaryPath, finalPath);
+
+      temporaryPath = '';
+
+      return res.status(201).json({
+        image: {
+          path: `${NEWS_UPLOADS_URL}/${fileName}`,
+
+          width: result.width,
+          height: result.height,
+          size: result.size,
+          format: result.format,
+        },
+      });
+    } catch (error) {
+      if (temporaryPath) {
+        await removeFileSafe(temporaryPath).catch(() => undefined);
+      }
+
+      if (error?.code === 'UNSUPPORTED_IMAGE_TYPE') {
+        return res.status(415).json({
+          message: error.message,
+        });
+      }
+
+      if (
+        error?.name === 'Error' &&
+        /unsupported|corrupt|invalid|Input/i.test(error.message)
+      ) {
+        return res.status(400).json({
+          message: 'Изображение повреждено или имеет неподдерживаемый формат',
+        });
+      }
+
+      return next(error);
+    }
+  },
+);
 
 router.post(
   '/work-image',

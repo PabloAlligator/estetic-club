@@ -241,6 +241,10 @@
         await initAdminBlogEditorPage(data.user);
       }
 
+      if (page === 'news') {
+        await window.initAdminNews({ requestJson, csrfToken, redirectToLogin });
+      }
+
       if (page === 'blog') {
         await initAdminBlogPage(data.user);
       }
@@ -301,6 +305,7 @@
       catalog: '<path d="M4 7h16v14H4zM2 3h20v4H2z"/><path d="M10 12h4"/>',
       orders: '<path d="M6 3h12l1 18-3-2-4 2-4-2-3 2L6 3Z"/><path d="M9 9h6M9 13h6"/>',
       blog: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21V4.5ZM4 19a2 2 0 0 1 2-2h14"/><path d="M9 7h7M9 11h5"/>',
+      news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
       staff: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 15a5 5 0 0 1 4 5v1"/>',
       more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
       external: '<path d="M13 5h6v6M19 5l-9 9"/><path d="M19 14v5H5V5h7"/>',
@@ -325,6 +330,7 @@
       ? [
           { key: 'orders', label: 'Заказы', href: '/admin/orders' },
           { key: 'blog', label: 'Статьи', href: '/admin/blog' },
+          { key: 'news', label: 'Новости и акции', href: '/admin/news' },
           { key: 'staff', label: 'Сотрудники', href: '/admin/staff' },
         ]
       : [];
@@ -333,7 +339,7 @@
       dashboard: 'dashboard', requests: 'requests', works: 'works',
       'work-edit': 'works', catalog: 'catalog', 'product-edit': 'catalog',
       'catalog-settings': 'catalog', orders: 'orders', blog: 'blog',
-      'blog-edit': 'blog', staff: 'staff',
+      'blog-edit': 'blog', news: 'news', staff: 'staff',
     })[page] || 'dashboard';
 
     const link = (item, className) => {

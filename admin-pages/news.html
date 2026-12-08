@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta
+      name="robots"
+      content="noindex, nofollow, noarchive"
+    />
+
+    <title>Новости и акции — Этика волос</title>
+
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="/site/css/admin.min.css"
+    />
+
+    <script
+      src="/site/script/admin/admin.js"
+      defer
+    ></script>
+      <link rel="manifest" href="/admin.webmanifest" />
+    <meta name="theme-color" content="#fffaf5" />
+    <link rel="apple-touch-icon" href="/admin-push-icon-192.png" />
+      <link rel="stylesheet" href="/site/css/admin-push.css" />
+  <link rel="stylesheet" href="/site/css/admin-news.css" />
+<script defer src="/site/script/admin/news.js"></script>
+</head>
+
+  <body
+    class="admin-body"
+    data-admin-page="news"
+  >
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <a
+          class="admin-sidebar__logo"
+          href="/admin/dashboard"
+        >
+          Этика волос
+        </a>
+
+        <span class="admin-sidebar__caption">
+          Управление
+        </span>
+
+        <nav
+          class="admin-sidebar__nav"
+          aria-label="Навигация админ-панели"
+        >
+          <a
+            class="admin-sidebar__link"
+            href="/admin/dashboard"
+          >
+            Обзор
+          </a>
+
+          <a
+            class="admin-sidebar__link"
+            href="/admin/requests"
+          >
+            Заявки
+          </a>
+
+          <a
+            class="admin-sidebar__link"
+            href="/admin/works"
+          >
+            Работы
+          </a>
+
+          <a class="admin-sidebar__link" href="/admin/catalog">
+            Каталог
+          </a>
+
+          <a class="admin-sidebar__link" href="/admin/orders">
+            Заказы
+          </a>
+
+          <a
+            class="admin-sidebar__link"
+            href="/admin/blog"
+          >
+            Статьи
+          </a>
+          <a class="admin-sidebar__link admin-sidebar__link--active" href="/admin/news" data-owner-only aria-current="page">Новости и акции</a>
+
+          <a
+            class="admin-sidebar__link"
+            href="/admin/staff"
+          >
+            Сотрудники
+          </a>
+        </nav>
+
+        <div class="admin-sidebar__bottom">
+          <a
+            class="admin-sidebar__site-link"
+            href="/news"
+            target="_blank"
+            rel="noopener"
+          >
+            Открыть новости
+          </a>
+
+          <button
+            class="admin-sidebar__logout"
+            type="button"
+            data-admin-logout
+          >
+            Выйти
+          </button>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <header class="admin-header">
+          <div>
+            <span class="admin-header__eyebrow">
+              Контент сайта
+            </span>
+
+            <h1 class="admin-header__title">
+              Новости и акции
+            </h1>
+          </div>
+
+          <div class="admin-user">
+            <div class="admin-user__info">
+              <span
+                class="admin-user__role"
+                data-admin-user-role
+              >
+                —
+              </span>
+
+              <span
+                class="admin-user__email"
+                data-admin-user-email
+              >
+                —
+              </span>
+            </div>
+
+            <button
+              class="admin-user__logout-mobile"
+              type="button"
+              data-admin-logout
+            >
+              Выйти
+            </button>
+          </div>
+        </header>
+
+        <section class="studio-news-admin">
+          <div class="studio-news-admin__intro"><div><h2>Публикации студии</h2><p>Новости, специальные предложения и запланированные акции. Время — Абакан (UTC+7).</p></div><button class="admin-button admin-button--primary" type="button" data-news-new>Новая публикация</button></div>
+          <p data-news-message role="status" aria-live="polite"></p>
+          <form class="studio-news-editor" data-news-form hidden>
+            <h2 data-news-form-title>Новая публикация</h2>
+            <fieldset data-news-fields>
+              <label class="admin-field"><span class="admin-field__label">Тип</span><select name="kind" class="admin-field__input"><option value="NEWS">Новость</option><option value="PROMOTION">Акция</option></select></label>
+              <label class="admin-field"><span class="admin-field__label">Название</span><input name="title" class="admin-field__input" maxlength="120" required></label>
+              <label class="admin-field"><span class="admin-field__label">Описание и условия</span><textarea name="description" class="admin-field__input" rows="5" maxlength="4000" required></textarea></label>
+              <div class="studio-news-publication"><label class="admin-field"><span class="admin-field__label">Дата и время публикации</span><input name="publishedAt" type="datetime-local" class="admin-field__input" required><small class="studio-news-help">Когда анонс появится на сайте. Можно опубликовать сегодня, даже если акция начнётся позже.</small></label><button type="button" class="admin-button" data-news-publish-now>Сейчас</button></div>
+              <div class="studio-news-dates" data-promotion-dates hidden>
+                <label class="admin-field"><span class="admin-field__label">Начало акции</span><input name="startsAt" type="datetime-local" class="admin-field__input"></label>
+                <label class="admin-field"><span class="admin-field__label">Окончание акции</span><input name="endsAt" type="datetime-local" class="admin-field__input"></label>
+                <small class="studio-news-help">Таймер считает до начала акции, затем — до окончания, если нет другой ближайшей акции.</small>
+              </div>
+              <div class="studio-news-image"><img data-news-preview alt="Обложка публикации" hidden><label class="admin-field"><span class="admin-field__label">Обложка (необязательно, до 12 МБ)</span><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" class="admin-field__input"></label><button type="button" class="admin-button" data-news-remove-image>Убрать обложку</button></div>
+              <label class="studio-news-check"><input name="isPublished" type="checkbox"> Опубликовать по дате публикации (снимите галочку, чтобы сохранить черновик)</label>
+              <label class="studio-news-check" data-news-hero-field hidden><input name="showInHero" type="checkbox"> Показывать акцию и таймер в Hero</label>
+              <div class="studio-news-actions"><button class="admin-button admin-button--primary" type="submit" data-news-save>Опубликовать</button><button class="admin-button" type="button" data-news-cancel>Отмена</button></div>
+            </fieldset>
+          </form>
+          <div class="studio-news-admin__list" data-news-list aria-live="polite">Загрузка…</div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

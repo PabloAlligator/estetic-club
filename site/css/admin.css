@@ -5159,8 +5159,6 @@ label.admin-settings-modal__switch {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* MOBILE ADMIN NAVIGATION — desktop sidebar and login page are unchanged. */
 .admin-mobile-nav,
 .admin-mobile-menu {
   display: none;
@@ -5170,27 +5168,21 @@ label.admin-settings-modal__switch {
   .admin-body--menu-open {
     overflow: hidden;
   }
-
   .admin-main {
-    /* Reserve space for the bottom navigation and safe area. */
     padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
   }
-
   .admin-main input,
   .admin-main select,
   .admin-main textarea {
     max-width: 100%;
   }
-
   .admin-user__logout-mobile {
     display: none;
   }
-
   .admin-mobile-icon {
     display: block;
     flex-shrink: 0;
   }
-
   .admin-mobile-nav {
     position: fixed;
     z-index: 1100;
@@ -5209,7 +5201,6 @@ label.admin-settings-modal__switch {
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
   }
-
   .admin-mobile-nav__link {
     display: flex;
     min-width: 0;
@@ -5223,7 +5214,7 @@ label.admin-settings-modal__switch {
     border-radius: 14px;
     color: #5d4a3d;
     background: transparent;
-    font-family: 'Manrope', sans-serif;
+    font-family: "Manrope", sans-serif;
     font-size: 10px;
     font-weight: 600;
     line-height: 1.25;
@@ -5231,27 +5222,23 @@ label.admin-settings-modal__switch {
     cursor: pointer;
     transition: background-color 0.22s ease, color 0.22s ease;
   }
-
   .admin-mobile-nav__link span {
     overflow: hidden;
     max-width: 100%;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
   .admin-mobile-nav__link--active,
-  .admin-mobile-nav__link[aria-expanded='true'] {
+  .admin-mobile-nav__link[aria-expanded=true] {
     color: #795844;
     background: #eee4da;
   }
-
   .admin-mobile-nav__link:focus-visible,
   .admin-mobile-menu button:focus-visible,
   .admin-mobile-menu a:focus-visible {
     outline: 2px solid #9a765c;
     outline-offset: 2px;
   }
-
   .admin-mobile-menu:not([hidden]) {
     position: fixed;
     z-index: 2200;
@@ -5260,7 +5247,6 @@ label.admin-settings-modal__switch {
     align-items: flex-end;
     justify-content: center;
   }
-
   .admin-mobile-menu__backdrop {
     position: absolute;
     inset: 0;
@@ -5268,7 +5254,6 @@ label.admin-settings-modal__switch {
     background: rgba(28, 20, 15, 0.46);
     cursor: pointer;
   }
-
   .admin-mobile-menu__panel {
     position: relative;
     width: 100%;
@@ -5283,7 +5268,6 @@ label.admin-settings-modal__switch {
     box-shadow: 0 -15px 55px rgba(28, 20, 15, 0.16);
     animation: admin-mobile-sheet-in 0.25s ease-out both;
   }
-
   .admin-mobile-menu__head {
     display: flex;
     align-items: center;
@@ -5291,7 +5275,6 @@ label.admin-settings-modal__switch {
     gap: 18px;
     margin-bottom: 22px;
   }
-
   .admin-mobile-menu__eyebrow {
     display: block;
     margin-bottom: 5px;
@@ -5301,14 +5284,12 @@ label.admin-settings-modal__switch {
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
-
   .admin-mobile-menu__head h2 {
     margin: 0;
     font-size: 23px;
     font-weight: 650;
     letter-spacing: -0.035em;
   }
-
   .admin-mobile-menu__close {
     display: grid;
     width: 42px;
@@ -5321,12 +5302,10 @@ label.admin-settings-modal__switch {
     background: transparent;
     cursor: pointer;
   }
-
   .admin-mobile-menu__links {
     display: grid;
     gap: 7px;
   }
-
   .admin-mobile-menu__link,
   .admin-mobile-menu__logout {
     display: flex;
@@ -5345,31 +5324,34 @@ label.admin-settings-modal__switch {
     text-align: left;
     cursor: pointer;
   }
-
   .admin-mobile-menu__link--active {
     border-color: rgba(154, 118, 92, 0.3);
     color: #795844;
     background: #eee4da;
   }
-
   .admin-mobile-menu__logout {
     margin-top: 15px;
     border: 1px solid rgba(47, 35, 26, 0.14);
     color: #795844;
     background: transparent;
   }
-
   .admin-mobile-menu__logout:disabled {
     opacity: 0.55;
     cursor: wait;
   }
 }
-
 @keyframes admin-mobile-sheet-in {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .admin-mobile-menu__panel { animation: none; }
+  .admin-mobile-menu__panel {
+    animation: none;
+  }
 }

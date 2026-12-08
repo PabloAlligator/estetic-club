@@ -216,6 +216,7 @@
       }
     </script>
     <link rel="stylesheet" href="/site/css/main.min.css" />
+    <link rel="stylesheet" href="/site/css/studio-news.css" />
     <link rel="preload" as="image" href="/site/img/main-hero-mob-bg-480.webp" media="(max-width: 480px)" fetchpriority="high" />
     <link rel="preload" as="image" href="/site/img/main-hero-mob-bg-768.webp" media="(min-width: 481px) and (max-width: 768px)" fetchpriority="high" />
     <link rel="preload" as="image" href="/site/img/main-hero-bg-1280.webp" media="(min-width: 769px) and (max-width: 1280px)" fetchpriority="high" />
@@ -305,6 +306,18 @@
           <br />
           <em class="hero__signature">Надежда Шумилова</em>
         </h1>
+        <aside class="hero-offer" data-hero-offer hidden aria-label="Специальное предложение">
+          <p class="hero-offer__label" data-offer-label></p>
+          <h2 data-offer-title></h2>
+          <p class="hero-offer__count-label" data-offer-count-label></p>
+          <div class="hero-offer__timer" role="timer" aria-live="off">
+            <div><strong data-count="days">00</strong><small>дн.</small></div>
+            <div><strong data-count="hours">00</strong><small>ч.</small></div>
+            <div><strong data-count="minutes">00</strong><small>мин.</small></div>
+            <div><strong data-count="seconds">00</strong><small>сек.</small></div>
+          </div>
+          <a data-offer-link href="/news">Подробнее об акции</a>
+        </aside>
       </section>
 
       <!-- section two -->
@@ -553,151 +566,24 @@
           </div> -->
         </section>
 
-        <!-- результаты до / после -->
-
-        <section class="works-preview" id="works">
-          <div class="works-preview__glass">
-            <div class="works-preview__head">
-              <div class="works-preview__title-box">
-                <p class="works-preview__eyebrow">Результаты</p>
-
-                <h2 class="works-preview__title">До / после</h2>
+        <section class="studio-updates" id="works" aria-label="Новости студии и последние работы">
+          <div class="studio-updates__grid">
+            <section class="studio-updates__panel studio-updates__panel--news" aria-labelledby="home-news-title">
+              <div class="studio-updates__heading"><p>Жизнь студии</p><h2 id="home-news-title">Новости и акции</h2></div>
+              <div class="studio-updates__list" data-home-news aria-live="polite"><p>Загрузка публикаций…</p></div>
+              <a class="studio-updates__all" href="/news">Все новости и акции</a>
+            </section>
+            <section class="studio-updates__panel studio-updates__panel--works" aria-labelledby="home-works-title">
+              <div class="studio-updates__heading"><p>Портфолио</p><h2 id="home-works-title">Наши работы</h2></div>
+              <div class="studio-works__track" data-home-works tabindex="0" role="region" aria-label="Слайдер работ. Листайте свайпом, мышью или клавишами влево и вправо"><p>Загрузка работ…</p></div>
+              <div class="studio-works__footer">
+                <a class="studio-updates__all" href="/works">Смотреть все работы</a>
+                <div class="studio-works__navigation" data-works-navigation hidden>
+                  <div class="studio-works__dots" data-works-dots role="group" aria-label="Позиция слайдера"></div>
+                  <span class="studio-works__counter" data-works-counter aria-hidden="true"></span>
+                </div>
               </div>
-
-              <p class="works-preview__text">
-                Каждая работа — это внимание к деталям, бережное отношение к
-                волосам и индивидуальный подход к вашему образу.
-              </p>
-            </div>
-
-            <div class="works-preview__grid">
-              <article class="work-card">
-                <div
-                  class="work-card__media compare js-compare"
-                  role="slider"
-                  tabindex="0"
-                  aria-label="Сравнение результата до и после окрашивания AirTouch"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-valuenow="50"
-                  data-start="50"
-                >
-                  <img
-                    class="compare__image compare__image--after"
-                    src="/site/img/reconstrukcia/reconstruction-23-1280.webp"
-                    alt="Результат после окрашивания AirTouch"
-                    draggable="false"
-                    decoding="async"
-                    loading="lazy"
-                    width="1170"
-                    height="1282"
-                    srcset="/site/img/reconstrukcia/reconstruction-23-480.webp 480w, /site/img/reconstrukcia/reconstruction-23-768.webp 768w, /site/img/reconstrukcia/reconstruction-23.webp 1170w"
-                    sizes="(max-width: 760px) calc(100vw - 56px), 42vw"
-                  />
-
-                  <div class="compare__before">
-                    <img
-                      class="compare__image compare__image--before"
-                      src="/site/img/reconstrukcia/reconstruction-24.webp"
-                      alt="Волосы до окрашивания AirTouch"
-                      draggable="false"
-                      decoding="async"
-                      loading="lazy"
-                      width="1170"
-                      height="1390"
-                      srcset="/site/img/reconstrukcia/reconstruction-24-480.webp 480w, /site/img/reconstrukcia/reconstruction-24-768.webp 768w, /site/img/reconstrukcia/reconstruction-24.webp 1170w"
-                      sizes="(max-width: 760px) calc(100vw - 56px), 42vw"
-                    />
-                  </div>
-
-                  <span class="compare__label compare__label--before">После</span>
-                  <span class="compare__label compare__label--after"
-                    >До</span
-                  >
-
-                  <span class="compare__handle" aria-hidden="true">
-                    <span></span>
-                  </span>
-                </div>
-
-                <div class="work-card__content">
-                  <h3 class="work-card__title">AirTouch на натуральной базе</h3>
-
-                  <p class="work-card__text">
-                    Мягкий переход, чистый оттенок и сохранение качества волос.
-                  </p>
-
-                  <a class="work-card__link" href="/works"> Смотреть кейс </a>
-                </div>
-              </article>
-
-              <article class="work-card">
-                <div
-                  class="work-card__media compare js-compare"
-                  role="slider"
-                  tabindex="0"
-                  aria-label="Сравнение результата до и после выхода в холодный блонд"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-valuenow="50"
-                  data-start="50"
-                >
-                  <img
-                    class="compare__image compare__image--after"
-                    src="/site/img/total/total-blond-02.webp"
-                    alt="Результат после выхода в холодный блонд"
-                    draggable="false"
-                    decoding="async"
-                    loading="lazy"
-                    width="1170"
-                    height="1269"
-                    srcset="/site/img/total/total-blond-02-480.webp 480w, /site/img/total/total-blond-02-768.webp 768w, /site/img/total/total-blond-02.webp 1170w"
-                    sizes="(max-width: 760px) calc(100vw - 56px), 42vw"
-                  />
-
-                  <div class="compare__before">
-                    <img
-                      class="compare__image compare__image--before"
-                      src="/site/img/total/total-blond-01.webp"
-                      alt="Волосы до выхода в холодный блонд"
-                      draggable="false"
-                      decoding="async"
-                      loading="lazy"
-                      width="1170"
-                      height="1308"
-                      srcset="/site/img/total/total-blond-01-480.webp 480w, /site/img/total/total-blond-01-768.webp 768w, /site/img/total/total-blond-01.webp 1170w"
-                      sizes="(max-width: 760px) calc(100vw - 56px), 42vw"
-                    />
-                  </div>
-
-                  <span class="compare__label compare__label--before">После</span>
-                  <span class="compare__label compare__label--after"
-                    >до</span
-                  >
-
-                  <span class="compare__handle" aria-hidden="true">
-                    <span></span>
-                  </span>
-                </div>
-
-                <div class="work-card__content">
-                  <h3 class="work-card__title">Холодный блонд</h3>
-
-                  <p class="work-card__text">
-                    Чистый оттенок без желтизны и визуально плотные, сияющие
-                    волосы.
-                  </p>
-
-                  <a class="work-card__link" href="/works"> Смотреть кейс </a>
-                </div>
-              </article>
-            </div>
-
-            <div class="works-preview__bottom">
-              <a class="works-preview__button" href="/works">
-                Смотреть все работы
-              </a>
-            </div>
+            </section>
           </div>
         </section>
       </div>
@@ -729,6 +615,7 @@
             <a href="/services">Услуги</a>
             <a href="/works">Работы</a>
             <a href="/blog">Блог</a>
+            <a href="/news">Новости и акции</a>
             <a href="/contacts">Контакты</a>
           </nav>
 
@@ -783,6 +670,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="/site/script/main.js"></script>
+    <script defer src="/site/script/studio-news.js"></script>
     <script src="/site/script/public-contact-actions.js" defer></script>
   </body>
 </html>

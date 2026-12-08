@@ -477,3 +477,22 @@ model OrderItem {
   @@index([productId])
   @@index([variantId])
 }
+
+model StudioNews {
+  id          Int      @id @default(autoincrement())
+  kind        String   @default("NEWS")
+  title       String
+  description String
+  imagePath   String   @default("")
+  publishedAt DateTime
+  startsAt    DateTime
+  endsAt      DateTime?
+  isPublished Boolean  @default(false)
+  showInHero  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, publishedAt])
+  @@index([isPublished, kind, startsAt])
+  @@index([isPublished, showInHero, endsAt])
+}
