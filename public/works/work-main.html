@@ -206,6 +206,7 @@
     <link rel="preload" as="image" href="/site/img/main-hero-bg.webp" fetchpriority="high" />
 
     <link rel="stylesheet" href="/site/css/work-main.min.css" />
+    <link rel="stylesheet" href="/site/css/work-gallery.css" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -402,10 +403,9 @@
               </div>
 
               <p class="works-list__text">
-                Мы бережно сохраняем каждое преображение в портфолио студии «Этика волос»:
-                слева — результат после процедуры, справа — исходное состояние
-                до работы. Это не просто фотографии, а путь к образу, который
-                был создан с вниманием, опытом и любовью к деталям.
+                Каждое преображение — часть портфолио студии «Этика волос».
+                Выберите направление, листайте галерею и откройте понравившуюся
+                работу, чтобы увидеть больше фотографий и узнать о процедуре.
               </p>
             </div>
 
@@ -483,13 +483,28 @@
               </button>
             </div>
 
-            <div
-              class="works-list__grid"
-              data-works-grid
-              aria-live="polite"
-            ></div>
+            <div class="works-arc" data-works-gallery hidden>
+              <div class="works-arc__stage" data-works-grid tabindex="0"
+                   role="region" aria-roledescription="карусель" aria-label="Галерея работ"
+                   aria-describedby="works-arc-hint"></div>
+              <div class="works-arc__caption">
+                <div class="works-arc__current">
+                  <span class="works-arc__category" data-arc-category></span>
+                  <a class="works-arc__title" data-arc-title href="/works"></a>
+                </div>
+                <div class="works-arc__controls">
+                  <button class="works-arc__pause" type="button" data-arc-pause aria-label="Приостановить движение галереи" aria-pressed="false"><span aria-hidden="true"></span></button>
+                  <span class="works-arc__count" data-arc-count></span>
+                </div>
+              </div>
+              <div class="works-arc__progress">
+                <input type="range" min="1" max="1" value="1" step="1" data-arc-range aria-label="Выбрать работу">
+              </div>
+              <p class="works-arc__hint" id="works-arc-hint">Листайте галерею или выберите работу, чтобы рассмотреть её подробнее.</p>
+              <span class="works-arc__sr" data-arc-live aria-live="polite"></span>
+            </div>
 
-            <div class="works-list__empty" data-works-empty hidden>
+            <div class="works-list__empty" data-works-empty role="status" hidden>
               Работ в этой категории пока нет.
             </div>
           </div>

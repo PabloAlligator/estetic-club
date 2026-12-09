@@ -52,7 +52,7 @@
 
   const callButton = document.createElement('a');
 
-  callButton.className = 'mobile-call-fab';
+  callButton.className = 'mobile-call-fab mobile-call-fab--hidden';
   callButton.href = 'tel:+79235853333';
   callButton.setAttribute('aria-label', 'Позвонить в Культуру волос');
 
@@ -66,7 +66,7 @@
 
   const bookingButton = document.createElement('a');
 
-  bookingButton.className = 'mobile-call-fab mobile-booking-fab';
+  bookingButton.className = 'mobile-call-fab mobile-booking-fab mobile-call-fab--hidden';
   bookingButton.href = '/contacts#contact-form';
   bookingButton.setAttribute('aria-label', 'Перейти к форме записи');
 
@@ -78,24 +78,45 @@
 
   body.appendChild(bookingButton);
 
+  // The home first screen includes the hero and the optional promotion ticker.
+  // Other pages retain their floating actions until the footer.
+  const firstScreen = document.querySelector('.home-first-screen');
   const footer = document.querySelector('footer');
+  const buttons = [callButton, bookingButton];
+  const footerClearance = 24;
+  let frame = null;
 
-  if (footer && 'IntersectionObserver' in window) {
-    const footerObserver = new IntersectionObserver(
-      (entries) => {
-        const isFooterVisible = entries.some((entry) => entry.isIntersecting);
+  function updateVisibility() {
+    frame = null;
+    const viewportHeight = window.innerHeight;
+    const heroNotPassed = firstScreen && firstScreen.getBoundingClientRect().bottom > 0;
+    const footerReached = footer && footer.getBoundingClientRect().top <= viewportHeight + (firstScreen ? footerClearance : 0);
+    const hidden = Boolean(heroNotPassed || footerReached);
 
-        callButton.classList.toggle('mobile-call-fab--hidden', isFooterVisible);
-        bookingButton.classList.toggle(
-          'mobile-call-fab--hidden',
-          isFooterVisible,
-        );
-      },
-      {
-        threshold: 0.01,
-      },
-    );
+    buttons.forEach((button) => {
+      button.classList.toggle('mobile-call-fab--hidden', hidden);
+      button.tabIndex = hidden ? -1 : 0;
+      if (hidden) button.setAttribute('aria-hidden', 'true');
+      else button.removeAttribute('aria-hidden');
+    });
+  }
 
-    footerObserver.observe(footer);
+  function scheduleVisibilityUpdate() {
+    if (frame === null) frame = window.requestAnimationFrame(updateVisibility);
+  }
+
+  // Evaluate immediately to avoid flashing the actions on the first screen.
+  updateVisibility();
+  window.addEventListener('scroll', scheduleVisibilityUpdate, { passive: true });
+  window.addEventListener('resize', scheduleVisibilityUpdate);
+  window.addEventListener('pageshow', scheduleVisibilityUpdate);
+  window.addEventListener('load', scheduleVisibilityUpdate);
+
+  // The ticker and asynchronously loaded content can change scroll boundaries.
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(scheduleVisibilityUpdate);
+    observer.observe(body);
+    if (firstScreen) observer.observe(firstScreen);
+    if (footer) observer.observe(footer);
   }
 })();

@@ -453,87 +453,268 @@ function initWorksFlowBackground() {
 function initWorksCatalog() {
   const section = document.querySelector('[data-works-section]');
   if (!section) return;
-
-  const grid = section.querySelector('[data-works-grid]');
+  const gallery = section.querySelector('[data-works-gallery]');
+  const stage = section.querySelector('[data-works-grid]');
   const empty = section.querySelector('[data-works-empty]');
-  const filters = section.querySelectorAll('[data-work-filter]');
-
-  if (!grid) return;
-
-  const state = {
-    activeFilter: 'all',
-    works: [],
-  };
-
-  const renderWorks = () => {
-    const filteredWorks =
-      state.activeFilter === 'all'
-        ? state.works
-        : state.works.filter((work) => work.categorySlug === state.activeFilter);
-
-    grid.innerHTML = '';
-
-    if (empty) {
-      empty.hidden = Boolean(filteredWorks.length);
-    }
-
-    if (!filteredWorks.length) return;
-
-    grid.innerHTML = filteredWorks.map(createWorkCardTemplate).join('');
-
-    initWorkCardImages(grid);
-    revealWorkCards(grid);
-  };
-
-  const loadWorks = async () => {
-    try {
-      const response = await fetch(WORKS_API_URL, {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Works API error: ${response.status}`);
-      }
-
-      const payload = await response.json();
-
-      state.works = normalizeWorks(payload).filter(
-        (work) => work.isPublished !== false
-      );
-
-      renderWorks();
-    } catch (error) {
-      console.error(error);
-
-      grid.innerHTML = '';
-
-      if (empty) {
-        empty.hidden = false;
-        empty.textContent = 'Не получилось загрузить работы. Обновите страницу.';
-      }
-    }
-  };
-
-  filters.forEach((button) => {
+  const filters = [...section.querySelectorAll('[data-work-filter]')];
+  if (!gallery || !stage || !empty) return;
+  let works = [], activeFilter = 'all', loaded = false;
+  const arc = createWorksArc(gallery, stage);
+  function render() {
+    const items = activeFilter === 'all' ? works : works.filter(work => work.categorySlug === activeFilter);
+    gallery.hidden = !items.length;
+    empty.hidden = Boolean(items.length);
+    empty.textContent = 'Работ в этой категории пока нет.';
+    arc.setItems(items);
+  }
+  filters.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.workFilter === activeFilter));
     button.addEventListener('click', () => {
-      const filterValue = button.dataset.workFilter || 'all';
-
-      if (filterValue === state.activeFilter) return;
-
-      state.activeFilter = filterValue;
-
-      filters.forEach((filterButton) => {
-        filterButton.classList.toggle('is-active', filterButton === button);
+      activeFilter = button.dataset.workFilter || 'all';
+      filters.forEach(item => {
+        item.classList.toggle('is-active', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
       });
-
-      animateGridChange(grid, renderWorks);
+      if (loaded) render();
     });
   });
+  empty.hidden = false;
+  empty.textContent = 'Загружаем работы…';
+  fetch(WORKS_API_URL, {headers: {Accept: 'application/json'}})
+    .then(response => {
+      if (!response.ok) throw new Error(`Works API error: ${response.status}`);
+      return response.json();
+    })
+    .then(payload => {
+      works = normalizeWorks(payload).filter(work => work.isPublished !== false);
+      loaded = true;
+      render();
+    })
+    .catch(error => {
+      console.error(error);
+      gallery.hidden = true;
+      empty.hidden = false;
+      empty.textContent = 'Не получилось загрузить работы. Обновите страницу.';
+      arc.setItems([]);
+    });
+}
 
-  loadWorks();
+// Concave, cylindrical photo ribbon. Each tile is a real work, not a clone.
+function createWorksArc(root, stage) {
+  const category = root.querySelector('[data-arc-category]');
+  const title = root.querySelector('[data-arc-title]');
+  const count = root.querySelector('[data-arc-count]');
+  const pause = root.querySelector('[data-arc-pause]');
+  const range = root.querySelector('[data-arc-range]');
+  const live = root.querySelector('[data-arc-live]');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let works = [], cards = [], position = 0, target = 0, selected = -1;
+  let radius = 1, step = 1, cardWidth = 1, frame = 0, lastTime = 0;
+  let visible = false, hovered = false, focused = false, paused = motion.matches;
+  let drag = null, suppressClickUntil = 0, resumeAt = 0, direction = 1;
+  const mod = (x, n) => ((x % n) + n) % n;
+  const looping = () => works.length >= 5;
+  const limit = value => looping() ? value : clamp(value, 0, Math.max(0, works.length - 1));
+  const indexAt = value => works.length ? mod(Math.round(value), works.length) : 0;
+  const linkFor = work => `/works/${encodeURIComponent(work.slug)}`;
+  const format = number => String(number).padStart(2, '0');
+  const autoAllowed = () => visible && !document.hidden && !paused && !motion.matches && !hovered && !focused && !drag && works.length >= 3 && performance.now() >= resumeAt;
+  function syncPause() {
+    pause.hidden = works.length < 3 || motion.matches;
+    pause.setAttribute('aria-pressed', String(paused));
+    pause.setAttribute('aria-label', paused ? 'Запустить движение галереи' : 'Приостановить движение галереи');
+  }
+  function select(index, announce = false) {
+    if (!works.length || index === selected && !announce) return;
+    selected = index;
+    const work = works[index];
+    category.textContent = work.category;
+    title.textContent = work.title;
+    title.href = linkFor(work);
+    count.textContent = `${format(index + 1)} / ${format(works.length)}`;
+    if (document.activeElement !== range) range.value = String(index + 1);
+    range.setAttribute('aria-valuetext', `${index + 1} из ${works.length}: ${work.title}`);
+    cards.forEach((card, i) => { card.tabIndex = i === index ? 0 : -1; });
+    if (announce) live.textContent = `${index + 1} из ${works.length}: ${work.title}`;
+  }
+  function measure() {
+    const width = stage.clientWidth;
+    if (!width || !works.length) return;
+    const mobile = width < 600;
+    cardWidth = mobile ? clamp(width * .36, 108, 172) : clamp(width * .105, 108, 200);
+    if (works.length < 3) cardWidth = Math.min(width * .62, mobile ? 220 : 300);
+    radius = width * (mobile ? .53 : .40);
+    step = (cardWidth + (mobile ? 12 : 16)) / radius;
+    if (looping()) step = Math.max(step, 2.40 / works.length);
+    const cardHeight = cardWidth * 1.28;
+    stage.style.setProperty('--arc-width', `${cardWidth}px`);
+    stage.style.setProperty('--arc-height', `${cardHeight}px`);
+    stage.style.setProperty('--arc-stage-height', `${Math.ceil(cardHeight * (works.length === 1 ? 1.12 : mobile ? 1.84 : 2.14))}px`);
+    stage.style.setProperty('--arc-perspective', `${width * (mobile ? .92 : .49)}px`);
+    draw();
+  }
+  function draw() {
+    if (!works.length) return;
+    const n = works.length;
+    cards.forEach((card, i) => {
+      const delta = looping() ? mod(i - position + n / 2, n) - n / 2 : i - position;
+      const angle = delta * step;
+      const show = Math.abs(angle) <= 1.20 || n === 1;
+      card.style.visibility = show ? 'visible' : 'hidden';
+      card.setAttribute('aria-hidden', String(!show));
+      if (!show) return;
+      const x = radius * Math.sin(angle);
+      const z = radius * (1 - Math.cos(angle));
+      card.style.transform = `translate3d(-50%,-50%,0) translate3d(${x.toFixed(2)}px,0,${z.toFixed(2)}px) rotateY(${(-angle * 180 / Math.PI).toFixed(2)}deg)`;
+    });
+    select(indexAt(position));
+  }
+  function wake() {
+    if (!frame && visible && works.length && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function tick(time) {
+    frame = 0;
+    const dt = lastTime ? Math.min((time - lastTime) / 1000, .05) : 0;
+    lastTime = time;
+    const automatic = autoAllowed();
+    if (automatic) {
+      target += direction * dt * .34;
+      if (!looping() && (target >= works.length - 1 || target <= 0)) {
+        target = limit(target);
+        direction *= -1;
+      }
+    }
+    if (motion.matches) position = target;
+    else position += (target - position) * (1 - Math.exp(-dt * (drag ? 23 : 12)));
+    if (Math.abs(target - position) < .001) position = target;
+    if (looping() && Math.abs(position) > works.length * 20) {
+      const shift = Math.trunc(position / works.length) * works.length;
+      position -= shift; target -= shift;
+    }
+    draw();
+    if (visible && !document.hidden && (automatic || drag || Math.abs(target-position) > .001)) wake();
+    else lastTime = 0;
+  }
+  let resumeTimer = 0;
+  function manual() {
+    resumeAt = performance.now() + 2800;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(wake, 2820);
+  }
+  function moveTo(value, announce = true) {
+    manual();
+    target = limit(value);
+    if (motion.matches || !visible) { position = target; draw(); }
+    if (announce) {
+      const i = indexAt(target);
+      live.textContent = `${i + 1} из ${works.length}: ${works[i].title}`;
+    }
+    wake();
+  }
+  function setItems(items) {
+    clearTimeout(resumeTimer);
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0; lastTime = 0;
+    if (drag && stage.hasPointerCapture?.(drag.id)) stage.releasePointerCapture(drag.id);
+    drag = null; stage.classList.remove('is-dragging');
+    works = items; cards = []; selected = -1; direction = 1;
+    position = target = items.length > 1 && items.length < 5 ? (items.length - 1) / 2 : 0;
+    resumeAt = 0; stage.replaceChildren(); live.textContent = '';
+    range.max = String(Math.max(1, items.length)); range.disabled = items.length < 2;
+    root.classList.toggle('is-single', items.length === 1);
+    syncPause();
+    items.forEach((work, index) => {
+      const card = document.createElement('a');
+      card.className = 'works-arc__card'; card.href = linkFor(work);
+      card.setAttribute('aria-label', `Смотреть работу: ${work.title}`);
+      card.draggable = false; card.tabIndex = -1;
+      const image = document.createElement('img');
+      image.alt = work.title; image.draggable = false;
+      const fallback = document.createElement('span');
+      fallback.className = 'works-arc__placeholder'; fallback.textContent = 'Фото работы';
+      const sources = [...new Set([work.afterImage, work.heroImage, ...work.gallery].filter(Boolean))];
+      let sourceIndex = 0;
+      function nextImage() {
+        if (sourceIndex >= sources.length) { image.hidden = true; return; }
+        const source = sources[sourceIndex++];
+        if (window.KulturaImage?.apply) window.KulturaImage.apply(image, source, {sizes: '(max-width: 600px) 55vw, 23vw', loading: index < 8 ? 'eager' : 'lazy', fallbackWidth: 1200, fallbackHeight: 1500});
+        else image.src = source;
+      }
+      image.addEventListener('error', nextImage);
+      card.append(fallback, image); cards.push(card); stage.append(card); nextImage();
+    });
+    measure(); wake();
+  }
+  stage.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hovered = true; });
+  stage.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') { hovered = false; wake(); } });
+  root.addEventListener('focusin', event => { focused = event.target !== pause; if (!focused) wake(); });
+  root.addEventListener('focusout', event => { if (event.target === range && works.length) range.value = String(indexAt(position) + 1); if (!root.contains(event.relatedTarget)) { focused = false; wake(); } });
+  stage.addEventListener('dragstart', event => event.preventDefault());
+  stage.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || works.length < 2) return;
+    drag = {id:event.pointerId,x:event.clientX,y:event.clientY,start:position,lastX:event.clientX,lastT:performance.now(),velocity:0,moved:false};
+    target = position;
+  });
+  stage.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; wake(); return; }
+      if (Math.abs(dx) < 7) return;
+      drag.moved = true; stage.setPointerCapture?.(event.pointerId); stage.classList.add('is-dragging');
+    }
+    const now = performance.now();
+    if (now > drag.lastT) drag.velocity = (event.clientX - drag.lastX) / (now - drag.lastT);
+    drag.lastX = event.clientX; drag.lastT = now;
+    target = limit(drag.start - dx / (radius * step));
+    if (motion.matches) {position=target;draw();} else wake();
+    if (event.cancelable) event.preventDefault();
+  });
+  function endDrag(event, cancelled = false) {
+    if (!drag || event.pointerId !== drag.id) return;
+    const current = drag; drag = null; stage.classList.remove('is-dragging');
+    if (stage.hasPointerCapture?.(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    if (current.moved) {
+      suppressClickUntil = performance.now() + 350;
+      const velocity = !cancelled && performance.now() - current.lastT < 100 ? current.velocity : 0;
+      moveTo(Math.round(target - clamp(velocity * 210 / (radius * step), -2.5, 2.5)));
+    } else wake();
+  }
+  window.addEventListener('pointerup', event => endDrag(event));
+  window.addEventListener('pointercancel', event => endDrag(event,true));
+  stage.addEventListener('lostpointercapture', event => endDrag(event,true));
+  stage.addEventListener('click', event => { if (performance.now() < suppressClickUntil && event.detail !== 0) {event.preventDefault();event.stopPropagation();} }, true);
+  stage.addEventListener('wheel', event => {
+    const dx = event.shiftKey && Math.abs(event.deltaX) < Math.abs(event.deltaY) ? event.deltaY : event.deltaX;
+    if (works.length < 2 || !dx || (!event.shiftKey && Math.abs(dx) <= Math.abs(event.deltaY))) return;
+    event.preventDefault(); moveTo(target + dx * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientWidth : 1) / (radius * step), false);
+  }, {passive:false});
+  stage.addEventListener('keydown', event => {
+    if (!works.length) return;
+    let next;
+    if (event.key === 'ArrowRight') next = Math.round(target) + 1;
+    if (event.key === 'ArrowLeft') next = Math.round(target) - 1;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = works.length - 1;
+    if (next === undefined) return;
+    event.preventDefault(); stage.focus({preventScroll:true}); moveTo(next);
+  });
+  range.addEventListener('input', () => {
+    if (!works.length) return;
+    const index = Number(range.value) - 1;
+    const next = looping() ? target + mod(index - target + works.length / 2, works.length) - works.length / 2 : index;
+    moveTo(next);
+  });
+  pause.addEventListener('click', () => { paused = !paused; syncPause(); if (!paused) {resumeAt=0;wake();} });
+  motion.addEventListener('change', () => {paused=motion.matches;syncPause();position=target;draw();wake();});
+  document.addEventListener('visibilitychange', () => { if (document.hidden && frame) {cancelAnimationFrame(frame);frame=0;lastTime=0;} else wake(); });
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    if (!visible && frame) {cancelAnimationFrame(frame);frame=0;lastTime=0;}
+    if (visible) {measure();wake();}
+  }, {threshold:.05}).observe(stage);
+  new ResizeObserver(measure).observe(stage);
+  return {setItems};
 }
 
 function normalizeWorks(payload) {
@@ -565,8 +746,9 @@ function normalizeWorks(payload) {
           '/site/img/works/work-before-placeholder.webp',
         afterImage:
           work.afterImage ||
-          work.after_image ||
-          '/site/img/works/work-after-placeholder.webp',
+          work.after_image || '',
+        heroImage: work.heroImage || work.hero_image || '',
+        gallery: (Array.isArray(work.gallery) ? work.gallery : []).map(item => typeof item === 'string' ? item : item?.imagePath).filter(Boolean).concat((Array.isArray(work.images) ? work.images : []).map(item => item?.imagePath).filter(Boolean)),
         technique: work.technique || '',
         duration: work.duration || '',
         isPublished:
@@ -615,153 +797,3 @@ function normalizeWorkCategorySlug(value) {
   return categories[normalizedValue] || normalizedValue || 'airtouch';
 }
 
-function createWorkCardTemplate(work) {
-  const detailUrl = `/works/${encodeURIComponent(work.slug)}`;
-
-  return `
-    <article class="work-card js-work-card" data-category="${escapeHtml(
-      work.categorySlug
-    )}">
-      <a class="work-card__link" href="${detailUrl}" aria-label="Смотреть работу: ${escapeHtml(
-        work.title
-      )}">
-        <div class="work-card__media">
-          <div class="work-card__image work-card__image--after">
-            <img
-              ${window.KulturaImage.attrs(work.afterImage, {
-                sizes: '(max-width: 760px) 50vw, 22vw',
-                loading: 'lazy',
-                fallbackWidth: 1200,
-                fallbackHeight: 1500,
-              })}
-              alt="После: ${escapeHtml(work.title)}"
-            />
-            <span>После</span>
-          </div>
-
-          <div class="work-card__image work-card__image--before">
-            <img
-              ${window.KulturaImage.attrs(work.beforeImage, {
-                sizes: '(max-width: 760px) 50vw, 22vw',
-                loading: 'lazy',
-                fallbackWidth: 1200,
-                fallbackHeight: 1500,
-              })}
-              alt="До: ${escapeHtml(work.title)}"
-            />
-            <span>До</span>
-          </div>
-        </div>
-
-        <div class="work-card__body">
-          <span class="work-card__category">${escapeHtml(work.category)}</span>
-
-          <h3 class="work-card__title">${escapeHtml(work.title)}</h3>
-
-          <p class="work-card__text">${escapeHtml(work.excerpt)}</p>
-
-          <div class="work-card__more">
-            Смотреть работу <span>→</span>
-          </div>
-        </div>
-      </a>
-    </article>
-  `;
-}
-
-function initWorkCardImages(container) {
-  const images = container.querySelectorAll('.work-card__image img');
-
-  images.forEach((image) => {
-    image.addEventListener(
-      'error',
-      () => {
-        const wrapper = image.closest('.work-card__image');
-
-        if (wrapper) {
-          wrapper.classList.add('is-empty');
-        }
-
-        image.remove();
-      },
-      { once: true }
-    );
-  });
-}
-
-function revealWorkCards(container) {
-  const cards = container.querySelectorAll('.js-work-card');
-
-  if (!cards.length) return;
-
-  if (!window.gsap) {
-    cards.forEach((card) => {
-      card.style.opacity = '1';
-      card.style.transform = 'translateY(0)';
-    });
-
-    return;
-  }
-
-  gsap.fromTo(
-    cards,
-    {
-      y: 34,
-      autoAlpha: 0,
-      scale: 0.985,
-    },
-    {
-      y: 0,
-      autoAlpha: 1,
-      scale: 1,
-      duration: 0.72,
-      stagger: 0.045,
-      ease: 'power3.out',
-    }
-  );
-}
-
-function animateGridChange(grid, callback) {
-  if (!window.gsap) {
-    callback();
-    return;
-  }
-
-  gsap.to(grid, {
-    autoAlpha: 0,
-    y: 12,
-    duration: 0.22,
-    ease: 'power2.out',
-    onComplete: () => {
-      callback();
-
-      gsap.fromTo(
-        grid,
-        {
-          autoAlpha: 0,
-          y: 12,
-        },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.28,
-          ease: 'power2.out',
-        }
-      );
-    },
-  });
-}
-
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (char) => {
-    const entities = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;',
-    };
-
-    return entities[char];
-  });
-}
