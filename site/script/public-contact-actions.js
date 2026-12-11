@@ -88,7 +88,10 @@
 
   function updateVisibility() {
     frame = null;
-    const viewportHeight = window.innerHeight;
+    const visual = window.visualViewport;
+    const viewportHeight = visual && Math.abs(visual.scale - 1) < 0.01
+      ? visual.offsetTop + visual.height
+      : window.innerHeight;
     const heroNotPassed = firstScreen && firstScreen.getBoundingClientRect().bottom > 0;
     const footerReached = footer && footer.getBoundingClientRect().top <= viewportHeight + (firstScreen ? footerClearance : 0);
     const hidden = Boolean(heroNotPassed || footerReached);
@@ -109,6 +112,8 @@
   updateVisibility();
   window.addEventListener('scroll', scheduleVisibilityUpdate, { passive: true });
   window.addEventListener('resize', scheduleVisibilityUpdate);
+  window.visualViewport?.addEventListener('resize', scheduleVisibilityUpdate);
+  window.visualViewport?.addEventListener('scroll', scheduleVisibilityUpdate);
   window.addEventListener('pageshow', scheduleVisibilityUpdate);
   window.addEventListener('load', scheduleVisibilityUpdate);
 

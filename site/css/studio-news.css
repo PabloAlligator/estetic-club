@@ -1,9 +1,10 @@
 /* First screen: the promotion is a full-width strip, never an overlay. */
 .home-first-screen {
-  --home-screen-height: 100vh;
-  --offer-height: 10vh;
-  display: flex;
-  flex-direction: column;
+  --home-viewport: 100vh;
+  --home-screen-height: var(--home-viewport);
+  --offer-height: calc(var(--home-screen-height) * .1);
+  display: grid;
+  grid-template-rows: minmax(300px, 1fr) auto;
   width: 100%;
   min-height: var(--home-screen-height);
   background: #796046;
@@ -11,19 +12,13 @@
 
 @supports (height: 100svh) {
   .home-first-screen {
-    --home-screen-height:100svh;
-    --offer-height:10svh;
+    --home-viewport: 100svh;
   }
 }
 .has-pwa-banner .home-first-screen {
-  --home-screen-height:calc(100vh - var(--pwa-banner-height, 100px));
+  --home-screen-height: calc(var(--home-viewport) - var(--pwa-banner-height, 100px));
 }
 
-@supports (height: 100svh) {
-  .has-pwa-banner .home-first-screen {
-    --home-screen-height:calc(100svh - var(--pwa-banner-height, 100px));
-  }
-}
 .home-first-screen > .hero {
   flex: 1 0 auto;
   height: auto;
@@ -35,6 +30,7 @@
 .home-first-screen > .hero > h1 {
   top: auto;
   bottom: clamp(28px, 8vh, 100px);
+  bottom: clamp(28px, 8svh, 100px);
   transform: translateX(-50%);
   opacity: 1;
   filter: none;
@@ -63,6 +59,7 @@
   width: 100%;
   flex: 0 0 auto;
   min-height: max(56px, var(--offer-height, 10vh));
+  min-height: max(56px, var(--offer-height, 10svh));
   color: #fff7ef;
   background: #4f3b2b;
   border-top: 1px solid rgba(255, 247, 239, 0.1882352941);
@@ -222,6 +219,7 @@
 @media (max-width: 768px) {
   .home-first-screen > .hero > h1 {
     bottom: clamp(28px, 6vh, 60px);
+    bottom: clamp(28px, 6svh, 60px);
     font-size: clamp(25px, 6.6vw, 38px);
   }
   .hero-offer__item {
@@ -233,9 +231,6 @@
   }
   .hero-offer__pause {
     flex-basis: 44px;
-  }
-  body.has-visible-hero-offer .mobile-call-fab {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--hero-offer-clearance, 0px));
   }
 }
 @media (max-height: 500px) {
@@ -409,6 +404,7 @@
 
 .studio-news-page {
   min-height: 65vh;
+  min-height: 65svh;
   background: #fbf7f0;
   padding: 130px max(24px, (100vw - 1200px) / 2) 70px;
 }

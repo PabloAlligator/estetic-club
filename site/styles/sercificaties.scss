@@ -28,6 +28,7 @@ $ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
   isolation: isolate;
   display: flex;
   align-items: center;
+  min-height: 100vh;
   min-height: 100svh;
   padding: 142px 24px 86px;
   overflow: hidden;

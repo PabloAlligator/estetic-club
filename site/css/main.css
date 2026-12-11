@@ -395,6 +395,7 @@ a {
 .page {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   background: radial-gradient(circle at 78% 4%, rgba(255, 247, 239, 0.78), transparent 28%), radial-gradient(circle at 8% 42%, rgba(199, 167, 139, 0.22), transparent 34%), linear-gradient(180deg, #f7efe6 0%, #f1e4d4 38%, #e8d7c3 100%);
 }
 
@@ -815,7 +816,9 @@ body.is-lock {
   --hero-image: url('/site/img/main-hero-bg.webp');
   position: relative;
   width: 100%;
+  min-height: 100vh;
   min-height: 100svh;
+  height: calc(100vh + 220px);
   height: calc(100svh + 220px);
   overflow: hidden;
   color: #fff7ef;
@@ -893,6 +896,7 @@ body.is-lock {
 
 .section-two {
   position: relative;
+  min-height: 110vh;
   min-height: 110svh;
   overflow: hidden;
   display: flex;
@@ -906,6 +910,7 @@ body.is-lock {
   position: relative;
   z-index: 2;
   width: 100%;
+  height: 78vh;
   height: 78svh;
   min-height: 640px;
   display: flex;
@@ -1041,10 +1046,12 @@ body.is-lock {
 
 @media (max-width: 768px) {
   .section-two {
+    min-height: 86vh;
     min-height: 86svh;
     padding: 70px 0;
   }
   .section-two__marquee {
+    height: 66vh;
     height: 66svh;
     min-height: 470px;
   }
@@ -1091,6 +1098,7 @@ body.is-lock {
 }
 .section-three {
   position: relative;
+  min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
   display: flex;
@@ -1470,6 +1478,7 @@ body.is-lock {
 .works-preview {
   position: relative;
   overflow: hidden;
+  min-height: 100vh;
   min-height: 100svh;
   padding: clamp(56px, 7vw, 90px) clamp(20px, 4vw, 72px);
   color: #4d3a2b;

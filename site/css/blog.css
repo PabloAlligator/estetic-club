@@ -396,6 +396,7 @@ a {
 .page {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   background: radial-gradient(circle at 78% 4%, rgba(255, 247, 239, 0.78), transparent 28%), radial-gradient(circle at 8% 42%, rgba(199, 167, 139, 0.22), transparent 34%), linear-gradient(180deg, #f7efe6 0%, #f1e4d4 38%, #e8d7c3 100%);
 }
 
@@ -814,6 +815,7 @@ body.is-lock {
 }
 .blog-page {
   min-height: 100vh;
+  min-height: 100svh;
   background: #fbf7f0;
   color: #2f231a;
 }
@@ -822,6 +824,7 @@ body.is-lock {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  min-height: 100vh;
   min-height: 100svh;
   padding: clamp(108px, 9vw, 156px) clamp(18px, 4vw, 72px) clamp(42px, 5vw, 72px);
   color: #fff7ef;
@@ -866,6 +869,7 @@ body.is-lock {
   position: relative;
   z-index: 3;
   width: min(100%, 1720px);
+  min-height: calc(100vh - clamp(108px, 9vw, 156px) - clamp(42px, 5vw, 72px));
   min-height: calc(100svh - clamp(108px, 9vw, 156px) - clamp(42px, 5vw, 72px));
   margin: 0 auto;
   display: flex;
@@ -992,6 +996,7 @@ body.is-lock {
 }
 @media (max-width: 760px) {
   .blog-hero {
+    min-height: 100vh;
     min-height: 100svh;
     padding: 104px 16px 34px;
   }
@@ -1003,6 +1008,7 @@ body.is-lock {
     filter: saturate(0.9) contrast(1.04) brightness(0.74);
   }
   .blog-hero__inner {
+    min-height: calc(100vh - 138px);
     min-height: calc(100svh - 138px);
     justify-content: flex-end;
   }

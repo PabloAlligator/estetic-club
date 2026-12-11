@@ -4,6 +4,19 @@
   const works = document.querySelector('[data-home-works]');
   const hero = document.querySelector('[data-hero-offer]');
   const archive = document.querySelector('[data-public-news]');
+  const firstScreen = document.querySelector('.home-first-screen');
+  if (firstScreen && !(window.CSS && CSS.supports('height', '100svh'))) {
+    let lastWidth = 0;
+    function measureLegacyViewport(force = false) {
+      const width = document.documentElement.clientWidth;
+      if (!force && width === lastWidth) return;
+      lastWidth = width;
+      firstScreen.style.setProperty('--home-viewport', `${window.innerHeight}px`);
+    }
+    measureLegacyViewport(true);
+    window.addEventListener('resize', () => measureLegacyViewport());
+    window.addEventListener('pageshow', () => measureLegacyViewport(true));
+  }
   const dateFormat = new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeZone:'Asia/Krasnoyarsk'});
   const statusLabel = {UPCOMING:'Скоро',ACTIVE:'Действует'};
   const el = (tag,text,cls) => { const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n; };

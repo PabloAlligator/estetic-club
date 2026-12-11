@@ -94,6 +94,7 @@ a {
 .page {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   background:
     radial-gradient(
       circle at 78% 4%,
@@ -782,6 +783,7 @@ body.is-lock {
 // hero
 .services-hero {
   position: relative;
+  min-height: 100vh;
   min-height: 100svh;
   padding: 118px 24px 34px;
   overflow: hidden;
@@ -814,6 +816,7 @@ body.is-lock {
   &__content {
     position: relative;
     width: min(100%, 1720px);
+    min-height: calc(100vh - 152px);
     min-height: calc(100svh - 152px);
     margin: 0 auto;
   }
@@ -825,8 +828,10 @@ body.is-lock {
     flex-direction: column;
     align-items: flex-start;
     width: 53%;
+    min-height: calc(100vh - 190px);
     min-height: calc(100svh - 190px);
     padding: clamp(54px, 8vh, 100px) 0 80px;
+    padding: clamp(54px, 8svh, 100px) 0 80px;
 
     h1 {
       width: 120%;
@@ -872,6 +877,7 @@ body.is-lock {
     top: 0;
     right: 0;
     width: 58%;
+    height: calc(100vh - 180px);
     height: calc(100svh - 180px);
     min-height: 620px;
     border: 1px solid rgba(255, 247, 239, 0.1);
@@ -1383,6 +1389,7 @@ body.is-lock {
     &__visual {
       position: relative;
       width: 100%;
+      height: 72vh;
       height: 72svh;
       min-height: 520px;
       border-radius: 28px;

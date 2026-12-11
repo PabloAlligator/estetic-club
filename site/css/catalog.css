@@ -395,6 +395,7 @@ a {
 .page {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   background: radial-gradient(circle at 78% 4%, rgba(255, 247, 239, 0.78), transparent 28%), radial-gradient(circle at 8% 42%, rgba(199, 167, 139, 0.22), transparent 34%), linear-gradient(180deg, #f7efe6 0%, #f1e4d4 38%, #e8d7c3 100%);
 }
 
@@ -1463,6 +1464,7 @@ button {
 }
 .catalog-sidebar > form {
   max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 150px);
   overflow-y: auto;
   padding-right: 8px;
   scrollbar-width: thin;
@@ -1990,6 +1992,7 @@ button {
   z-index: 2;
   width: min(620px, 100%);
   max-height: min(86vh, 820px);
+  max-height: min(86dvh, 820px);
   margin-left: auto;
   overflow: hidden;
   background: var(--color-surface);
@@ -2034,6 +2037,7 @@ button {
 }
 .catalog-sheet__content {
   max-height: calc(86vh - 160px);
+  max-height: calc(86dvh - 160px);
   overflow-y: auto;
   padding: 22px;
 }
@@ -2493,6 +2497,7 @@ button {
 .cart-page,
 .checkout-page {
   min-height: 70vh;
+  min-height: 70svh;
   padding-top: 124px;
   padding-bottom: 54px;
 }
@@ -2900,6 +2905,7 @@ button {
 .order-success {
   display: grid;
   min-height: 76vh;
+  min-height: 76svh;
   place-items: center;
   align-content: center;
   padding-top: 130px;
@@ -3310,6 +3316,7 @@ button {
   .catalog-sheet__dialog, .catalog-sheet__dialog--small {
     width: 100%;
     max-height: 88vh;
+    max-height: 88dvh;
     margin: 0;
     border-radius: 26px 26px 0 0;
   }

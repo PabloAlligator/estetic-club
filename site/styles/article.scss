@@ -95,6 +95,7 @@ a {
 .page {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   background:
     radial-gradient(
       circle at 78% 4%,
@@ -850,6 +851,7 @@ body.is-lock {
 
 .article-page {
   min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
 }
 

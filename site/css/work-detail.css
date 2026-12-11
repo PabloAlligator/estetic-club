@@ -396,6 +396,7 @@ a {
 .page {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   background: radial-gradient(circle at 78% 4%, rgba(255, 247, 239, 0.78), transparent 28%), radial-gradient(circle at 8% 42%, rgba(199, 167, 139, 0.22), transparent 34%), linear-gradient(180deg, #f7efe6 0%, #f1e4d4 38%, #e8d7c3 100%);
 }
 
@@ -814,11 +815,13 @@ body.is-lock {
 }
 .work-detail-page {
   min-height: 100vh;
+  min-height: 100svh;
   background: #796046;
 }
 
 .work-detail-hero {
   position: relative;
+  min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
   isolation: isolate;
@@ -829,6 +832,7 @@ body.is-lock {
   position: relative;
   overflow: hidden;
   width: 100%;
+  height: 100vh;
   height: 100svh;
   min-height: 680px;
   background: #796046;
@@ -1034,6 +1038,7 @@ body.is-lock {
 .work-detail-experience {
   position: relative;
   overflow: hidden;
+  min-height: 100vh;
   min-height: 100svh;
   padding: 0;
   background: transparent;
@@ -1042,6 +1047,7 @@ body.is-lock {
 .work-detail-experience__inner {
   position: relative;
   width: 100%;
+  height: 100vh;
   height: 100svh;
   min-height: 720px;
 }
@@ -1052,6 +1058,7 @@ body.is-lock {
   z-index: 1;
   width: min(31vw, 540px);
   height: min(76vh, 780px);
+  height: min(76svh, 780px);
   transform: translateY(-50%);
   overflow: hidden;
   border-radius: 4px;
@@ -1154,6 +1161,7 @@ body.is-lock {
 /* GALLERY */
 .work-detail-gallery {
   position: relative;
+  min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
   padding: clamp(96px, 10vw, 160px) clamp(18px, 4vw, 72px) clamp(108px, 10vw, 180px);
@@ -1433,6 +1441,7 @@ body.is-lock {
     left: auto;
     z-index: 1;
     width: min(100%, 620px);
+    height: clamp(420px, 68vh, 680px);
     height: clamp(420px, 68svh, 680px);
     margin: 0 auto;
     transform: none;
@@ -1476,6 +1485,7 @@ body.is-lock {
   }
   .work-detail-hero__stage {
     height: auto;
+    min-height: 100vh;
     min-height: 100svh;
     display: flex;
     flex-direction: column;
@@ -1487,6 +1497,7 @@ body.is-lock {
     order: 1;
     z-index: 2;
     width: 100%;
+    min-height: 48vh;
     min-height: 48svh;
     height: auto;
     display: flex;
@@ -1506,6 +1517,7 @@ body.is-lock {
     order: 2;
     z-index: 1;
     width: 100%;
+    height: 56vh;
     height: 56svh;
     min-height: 440px;
     overflow: hidden;
@@ -1658,6 +1670,7 @@ body.is-lock {
   }
   .work-detail-experience__visual {
     width: 100%;
+    height: 56vh;
     height: 56svh;
     min-height: 390px;
     max-height: 560px;
@@ -1683,6 +1696,7 @@ body.is-lock {
     gap: 12px;
   }
   .work-detail-hero__visual {
+    height: 56vh;
     height: 56svh;
     min-height: 390px;
     max-height: 560px;
@@ -1784,6 +1798,7 @@ body.is-lock {
 }
 .work-detail-error {
   min-height: 100vh;
+  min-height: 100svh;
   padding: 180px 80px 100px;
   display: flex;
   align-items: center;

@@ -13,6 +13,7 @@
   isolation: isolate;
   display: flex;
   align-items: center;
+  min-height: 100vh;
   min-height: 100svh;
   padding: 142px 24px 86px;
   overflow: hidden;
